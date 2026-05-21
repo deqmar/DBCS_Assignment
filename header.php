@@ -1,10 +1,10 @@
 <?php
 if (isset($message)) {
-    foreach ($message as $message) {
+    foreach ($message as $msg) {
         echo '
-      <div class="message">
-         <span>' . $message . '</span>
-         <i class="fas fa-times" onclick="this.parentElement.remove();"></i>
+      <div class="message header-message">
+         <span>' . htmlspecialchars($msg) . '</span>
+         <i class="fas fa-times message-close" onclick="this.parentElement.remove();"></i>
       </div>
       ';
     }
@@ -15,7 +15,7 @@ if (isset($message)) {
 
     <div class="flex">
 
-        <a href="home.php" class="logo">BeginSurance</a>
+        <a href="home.php" class="logo"><span>Begin</span><span>Surance</span></a>
 
         <nav class="navbar">
             <ul>
@@ -24,19 +24,17 @@ if (isset($message)) {
                 <li><a href="shop.php">Policy</a></li>
                 <li><a href="cart.php">Cart</a></li>
                 <li><a href="orders.php">Your Policy</a></li>
-
             </ul>
         </nav>
 
-        <div class="icons">
-            <div id="user-btn" class="fas fa-user"></div>
+        <div class="header-profile">
 
-        </div>
+            <div class="profile-info">
+                <div class="info-item">username : <span class="uppercase-bold"><?php echo htmlspecialchars($_SESSION['user_name']); ?></span></div>
+                <div class="info-item">email : <span class="uppercase-bold"><?php echo htmlspecialchars($_SESSION['user_email']); ?></span></div>
+                <a href="logout.php" class="logout-link">logout</a>
+            </div>
 
-        <div class="account-box">
-            <p>username : <span><?php echo $_SESSION['user_name']; ?></span></p>
-            <p>email : <span><?php echo $_SESSION['user_email']; ?></span></p>
-            <a href="logout.php" class="delete-btn">logout</a>
         </div>
 
     </div>

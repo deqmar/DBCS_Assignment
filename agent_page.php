@@ -9,22 +9,8 @@ if (!isset($agent_id)) {
     exit();
 }
 
-// -------------------------------------------------------------
-// SECURE DATA FETCHING (Using SQL to do the math and filtering)
-// -------------------------------------------------------------
-
 try {
-    // 1. Total Claim Requested (Sum of pending orders)
-    $stmt = $conn->prepare("
-        SELECT ISNULL(SUM(o.price), 0) AS total 
-        FROM orders o 
-        JOIN users u ON o.user_id = u.id 
-        WHERE u.assigned_agent_id = :agent AND o.payment_status = 'pending'
-    ");
-    $stmt->execute([':agent' => $agent_id]);
-    $total_pendings = $stmt->fetchColumn();
-
-    // 2. Completed Payments (Sum of completed orders)
+    // 1. Total Completed Payments (Retained from previous layout)
     $stmt = $conn->prepare("
         SELECT ISNULL(SUM(o.price), 0) AS total 
         FROM orders o 
@@ -34,25 +20,15 @@ try {
     $stmt->execute([':agent' => $agent_id]);
     $total_completes = $stmt->fetchColumn();
 
-    // 3. Total Claim Approved (Count of completed orders)
-    $stmt = $conn->prepare("
-        SELECT COUNT(*) AS total_count 
-        FROM orders o 
-        JOIN users u ON o.user_id = u.id 
-        WHERE u.assigned_agent_id = :agent AND o.payment_status = 'completed'
-    ");
-    $stmt->execute([':agent' => $agent_id]);
-    $number_of_approved = $stmt->fetchColumn();
+    // 2. Total of Products (Counts all available items in the products table)
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM product");
+    $stmt->execute();
+    $total_product = $stmt->fetchColumn();
 
-    // 4. Total Claim Pending (Count of pending orders)
-    $stmt = $conn->prepare("
-        SELECT COUNT(*) AS total_count 
-        FROM orders o 
-        JOIN users u ON o.user_id = u.id 
-        WHERE u.assigned_agent_id = :agent AND o.payment_status = 'pending'
-    ");
+    // 3. Total Assigned Clients (Counts clients dedicated to this specific agent)
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM users WHERE user_type = 'user' AND assigned_agent_id = :agent");
     $stmt->execute([':agent' => $agent_id]);
-    $number_of_pending = $stmt->fetchColumn();
+    $total_assigned_clients = $stmt->fetchColumn();
 
 } catch (PDOException $e) {
     die("Database Error: " . $e->getMessage());
@@ -66,37 +42,37 @@ try {
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agent Dashboard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="css/admin_style.css">
-</head>
+    
+    <link rel="stylesheet" href="css/style.css"> </head>
 <body>
 
     <?php @include 'agent_header.php'; ?>
 
-    <section class="dashboard">
+    <section class="products" style="min-height: 90vh;">
 
-        <h1 class="title">dashboard</h1>
+        <h1 class="title">Agent Dashboard</h1>
 
         <div class="box-container">
 
-            <div class="box">
-                <h3>RM<?php echo number_format($total_pendings, 2); ?>/-</h3>
-                <p>total claim requested</p>
+            <div class="box" style="padding: 4rem 2rem;">
+                <h3 style="font-size: 3.5rem; color: var(--primary-navy); font-weight:800; margin-bottom: 1rem;">
+                    RM<?php echo number_format($total_completes, 2); ?>
+                </h3>
+                <p style="font-size: 1.6rem; color: var(--text-light); text-transform: uppercase; font-weight:600;">Completed Payments</p>
             </div>
 
-            <div class="box">
-                <h3>RM<?php echo number_format($total_completes, 2); ?>/-</h3>
-                <p>completed payments</p>
+            <div class="box" style="padding: 4rem 2rem;">
+                <h3 style="font-size: 4rem; color: var(--accent-amber); font-weight:800; margin-bottom: 1rem;">
+                    <?php echo $total_product; ?>
+                </h3>
+                <p style="font-size: 1.6rem; color: var(--text-light); text-transform: uppercase; font-weight:600;">Total of Product</p>
             </div>
 
-            <div class="box">
-                <h3><?php echo $number_of_approved; ?></h3>
-                <p>total claim approved</p>
-            </div>
-
-            <div class="box">
-                <h3><?php echo $number_of_pending; ?></h3>
-                <p>total claim pending</p>
+            <div class="box" style="padding: 4rem 2rem;">
+                <h3 style="font-size: 4rem; color: var(--text-dark); font-weight:800; margin-bottom: 1rem;">
+                    <?php echo $total_assigned_clients; ?>
+                </h3>
+                <p style="font-size: 1.6rem; color: var(--text-light); text-transform: uppercase; font-weight:600;">Total Assigned Client</p>
             </div>
 
         </div>

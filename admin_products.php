@@ -6,125 +6,131 @@ session_start();
 
 $admin_id = $_SESSION['admin_id'];
 
-if(!isset($admin_id)){
-   header('location:login.php');
-};
-
-if(isset($_POST['add_product'])){
-
-   $name = mysqli_real_escape_string($conn, $_POST['name']);
-   $price = mysqli_real_escape_string($conn, $_POST['price']);
-   $details = mysqli_real_escape_string($conn, $_POST['details']);
-   $image = $_FILES['image']['name'];
-   $image_size = $_FILES['image']['size'];
-   $image_tmp_name = $_FILES['image']['tmp_name'];
-   $image_folter = 'uploaded_img/'.$image;
-
-   $select_product_name = mysqli_query($conn, "SELECT name FROM `products` WHERE name = '$name'") or die('query failed');
-
-   if(mysqli_num_rows($select_product_name) > 0){
-      $message[] = 'product name already exist!';
-   }else{
-      $insert_product = mysqli_query($conn, "INSERT INTO `products`(name, details, price, image) VALUES('$name', '$details', '$price', '$image')") or die('query failed');
-
-      if($insert_product){
-         if($image_size > 2000000){
-            $message[] = 'image size is too large!';
-         }else{
-            move_uploaded_file($image_tmp_name, $image_folter);
-            $message[] = 'product added successfully!';
-         }
-      }
-   }
-
+if (!isset($admin_id)) {
+    header('location:login.php');
+    exit();
 }
 
-if(isset($_GET['delete'])){
+$message = [];
 
-   $delete_id = $_GET['delete'];
-   $select_delete_image = mysqli_query($conn, "SELECT image FROM `products` WHERE id = '$delete_id'") or die('query failed');
-   $fetch_delete_image = mysqli_fetch_assoc($select_delete_image);
-   unlink('uploaded_img/'.$fetch_delete_image['image']);
-   mysqli_query($conn, "DELETE FROM `products` WHERE id = '$delete_id'") or die('query failed');
-   mysqli_query($conn, "DELETE FROM `cart` WHERE pid = '$delete_id'") or die('query failed');
-   header('location:admin_products.php');
+// --- T-SQL: ADD POLICY PRODUCT ---
+if (isset($_POST['add_product'])) {
 
+    $product_name = trim($_POST['product_name']);
+    $price = $_POST['price'];
+
+    // 1. Check if product name exists using a T-SQL parameterized statement
+    $stmt = $conn->prepare("SELECT product_name FROM product WHERE product_name = :product_name");
+    $stmt->execute([':product_name' => $product_name]);
+
+    if ($stmt->fetch()) {
+        $message[] = 'Product name already exists!';
+    } else {
+        // 2. Secure T-SQL Insert using GETDATE() for created_at
+        $insert_stmt = $conn->prepare("
+            INSERT INTO product (product_name, price, created_at) 
+            VALUES (:product_name, :price, GETDATE())
+        ");
+        
+        $insert_success = $insert_stmt->execute([
+            ':product_name' => $product_name,
+            ':price' => $price
+        ]);
+
+        if ($insert_success) {
+            $message[] = 'Product added successfully!';
+        } else {
+            $message[] = 'Failed to add product.';
+        }
+    }
+}
+
+// --- T-SQL: DELETE FUNCTIONALITY ---
+if (isset($_GET['delete'])) {
+    $delete_id = $_GET['delete'];
+    
+    $del_stmt = $conn->prepare("DELETE FROM product WHERE id = :id");
+    $del_stmt->execute([':id' => $delete_id]);
+    
+    header('location:admin_products.php');
+    exit();
 }
 
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-   <meta charset="UTF-8">
-   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>products</title>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Products Control</title>
 
-   <!-- font awesome cdn link  -->
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-   <!-- custom admin css file link  -->
-   <link rel="stylesheet" href="css/admin_style.css">
-
+    
+    <link rel="stylesheet" href="css/admin_style.css">
 </head>
+
 <body>
-   
-<?php @include 'admin_header.php'; ?>
 
-<section class="add-products">
+    <?php @include 'admin_header.php'; ?>
 
-   <form action="" method="POST" enctype="multipart/form-data">
-      <h3>add new product</h3>
-      <input type="text" class="box" required placeholder="enter product name" name="name">
-      <input type="number" min="0" class="box" required placeholder="enter product price" name="price">
-      <textarea name="details" class="box" required placeholder="enter product details" cols="30" rows="10"></textarea>
-      <input type="file" accept="image/jpg, image/jpeg, image/png" required class="box" name="image">
-      <input type="submit" value="add product" name="add_product" class="btn">
-   </form>
+    <?php
+    if(isset($message) && is_array($message) && !empty($message)){
+       foreach($message as $msg){
+          echo '<div class="message" onclick="this.remove();">'.htmlspecialchars($msg).'</div>';
+       }
+    }
+    ?>
 
-</section>
+    <section class="products">
 
-<section class="show-products">
+        <div class="add-products-container">
+            <form action="" method="POST">
+                <h3>Add New Policy</h3>
+                <input type="text" class="add-box" required placeholder="Enter policy name" name="product_name">
+                <input type="number" step="0.01" min="0" class="add-box" required placeholder="Enter policy price" name="price">
+                <input type="submit" value="Add Policy" name="add_product" class="btn">
+            </form>
+        </div>
 
-   <div class="box-container">
+        <h1 class="title">Active Policies</h1>
 
-      <?php
-         $select_products = mysqli_query($conn, "SELECT * FROM `products`") or die('query failed');
-         if(mysqli_num_rows($select_products) > 0){
-            while($fetch_products = mysqli_fetch_assoc($select_products)){
-      ?>
-      <div class="box">
-         <div class="price">RM<?php echo $fetch_products['price']; ?>/-</div>
-         <img class="image" src="uploaded_img/<?php echo $fetch_products['image']; ?>" alt="">
-         <div class="name"><?php echo $fetch_products['name']; ?></div>
-         <div class="details"><?php echo $fetch_products['details']; ?></div>
-         <a href="admin_update_product.php?update=<?php echo $fetch_products['id']; ?>" class="option-btn">update</a>
-         <a href="admin_products.php?delete=<?php echo $fetch_products['id']; ?>" class="delete-btn" onclick="return confirm('delete this product?');">delete</a>
-      </div>
-      <?php
-         }
-      }else{
-         echo '<p class="empty">no products added yet!</p>';
-      }
-      ?>
-   </div>
-   
+        <div class="box-container">
+            <?php
+            $stmt = $conn->prepare("SELECT id, product_name, price, created_at FROM product ORDER BY id DESC");
+            $stmt->execute();
+            $product = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-</section>
+            if (count($product) > 0) {
+                foreach ($product as $fetch_product) {
+                    // Converts T-SQL timestamp string into Day-Month-Year Hours:Minutes:Seconds format
+                    $formatted_date = date("d-m-Y H:i:s", strtotime($fetch_product['created_at']));
+                    ?>
+                    <div class="box">
+                        <div class="price">RM<?php echo htmlspecialchars(number_format($fetch_product['price'], 2)); ?></div>
+                        
+                        <div class="name">
+                            <?php echo htmlspecialchars($fetch_product['product_name']); ?>
+                        </div>
+                        
+                        <div class="date">
+                            Created: <?php echo $formatted_date; ?>
+                        </div>
+                        
+                        <a href="admin_products.php?delete=<?php echo $fetch_product['id']; ?>" class="delete-btn"
+                            onclick="return confirm('Delete this product?');">Delete</a>
+                    </div>
+                    <?php
+                }
+            } else {
+                echo '<p class="empty">No products added yet!</p>';
+            }
+            ?>
+        </div>
+    </section>
 
-
-
-
-
-
-
-
-
-
-
-
-<script src="js/admin_script.js"></script>
+    <script src="js/admin_script.js"></script>
 
 </body>
 </html>

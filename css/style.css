@@ -74,6 +74,67 @@ body {
   color: var(--white);
 }
 
+/* Notification Banner */
+.message.header-message {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 1.8rem;
+  background: var(--accent-amber);
+  color: white;
+  position: relative;
+  z-index: 10000;
+}
+
+.message.header-message .message-close {
+  margin-left: 1.5rem;
+  cursor: pointer;
+}
+
+/* Header Profile Flex Arrangement */
+.header .flex .header-profile {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+/* Toggle Menu Hidden State */
+.header .flex .header-profile .icons .toggle-menu-btn {
+  font-size: 2.5rem;
+  color: var(--text-dark);
+  cursor: pointer;
+  display: none;
+}
+
+/* Profile Text Details Block */
+.header .flex .header-profile .profile-info {
+  font-size: 1.3rem;
+  color: var(--text-dark);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.header .flex .header-profile .profile-info .info-item {
+  margin-bottom: 0.2rem;
+}
+
+/* Text Capitalization Utility Classes */
+.header .flex .header-profile .profile-info .uppercase-bold {
+  font-weight: 600;
+}
+
+/* Logout Navigation Styling Links */
+.header .flex .header-profile .profile-info .logout-link {
+  color: #6a0dad;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.header .flex .header-profile .profile-info .logout-link:hover {
+  color: var(--accent-amber);
+  text-decoration: underline;
+}
+
 /* --- HERO SECTION --- */
 .slider_section {
   min-height: 85vh; 
@@ -266,7 +327,6 @@ body {
   color: #dceefd;
   margin-bottom: 5rem;
   text-align: center;
-  text-shadow: 0 4px 10px #93cbfa;
 }
 
 .products .box-container {

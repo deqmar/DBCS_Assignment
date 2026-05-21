@@ -1,42 +1,43 @@
 <?php
-if(isset($message)){
-   foreach($message as $message){
-      echo '
-      <div class="message">
-         <span>'.$message.'</span>
-         <i class="fas fa-times" onclick="this.parentElement.remove();"></i>
+if (isset($message)) {
+    foreach ($message as $msg) {
+        echo '
+      <div class="message header-message">
+         <span>' . htmlspecialchars($msg) . '</span>
+         <i class="fas fa-times message-close" onclick="this.parentElement.remove();"></i>
       </div>
       ';
-   }
+    }
 }
 ?>
 
 <header class="header">
 
-   <div class="flex">
+    <div class="flex">
 
-      <a href="admin_page.php" class="logo">Admin<span>Panel</span></a>
+        <a href="admin_page.php" class="logo"><span>Admin </span><span>Panel</span></a>
 
-      <nav class="navbar">
-         <a href="admin_page.php">home</a>
-         <a href="admin_products.php">products</a>
-         <a href="admin_orders.php">orders</a>
-         <a href="admin_users.php">users</a>
-         <a href="admin_contacts.php">messages</a>
-      </nav>
+        <nav class="navbar">
+            <ul>
+                <li><a href="admin_page.php">Home</a></li>
+                <li><a href="admin_products.php">Products</a></li>
+                <li><a href="admin_orders.php">Orders</a></li>
+                <li><a href="admin_users.php">Users</a></li>
+                <li><a href="admin_agent.php">Agent</a></li>
+                <li><a href="admin_assign_agent.php">Assign Agent</a></li>
+            </ul>
+        </nav>
 
-      <div class="icons">
-         <div id="menu-btn" class="fas fa-bars"></div>
-         <div id="user-btn" class="fas fa-user"></div>
-      </div>
+        <div class="header-profile">
+         
+            <div class="profile-info">
+                <div class="info-item">username : <span class="bold"><?php echo htmlspecialchars($_SESSION['admin_name']); ?></span></div>
+                <div class="info-item">email : <span class="bold"><?php echo htmlspecialchars($_SESSION['admin_email']); ?></span></div>
+                <a href="logout.php" class="logout-link">logout</a>
+            </div>
 
-      <div class="account-box">
-         <p>username : <span><?php echo $_SESSION['admin_name']; ?></span></p>
-         <p>email : <span><?php echo $_SESSION['admin_email']; ?></span></p>
-         <a href="logout.php" class="delete-btn">logout</a>
-         <div>new <a href="login.php">login</a> | <a href="register.php">register</a> </div>
-      </div>
+        </div>
 
-   </div>
+    </div>
 
 </header>

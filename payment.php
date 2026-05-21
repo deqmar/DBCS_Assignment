@@ -13,7 +13,7 @@ if (!isset($user_id)) {
 if (isset($_POST['pay_now'])) {
     try {
         // 1. Fetch items from the cart
-        $select_cart = $conn->prepare("SELECT * FROM carts WHERE user_id = :user_id");
+        $select_cart = $conn->prepare("SELECT * FROM cart WHERE user_id = :user_id");
         $select_cart->bindParam(':user_id', $user_id);
         $select_cart->execute();
         $cart_items = $select_cart->fetchAll(PDO::FETCH_ASSOC);
@@ -21,16 +21,15 @@ if (isset($_POST['pay_now'])) {
         if (count($cart_items) > 0) {
             // 2. Move each item to the orders table
             foreach ($cart_items as $item) {
-                $insert_order = $conn->prepare("INSERT INTO orders (user_id, product_name, product_price, image, payment_status) VALUES (:user_id, :product_name, :product_price, :image, 'Completed')");
+                $insert_order = $conn->prepare("INSERT INTO orders (user_id, product_name, price, payment_status) VALUES (:user_id, :product_name, :price, 'Completed')");
                 $insert_order->bindParam(':user_id', $user_id);
                 $insert_order->bindParam(':product_name', $item['product_name']);
-                $insert_order->bindParam(':product_price', $item['product_price']);
-                $insert_order->bindParam(':image', $item['image']);
+                $insert_order->bindParam(':price', $item['price']);
                 $insert_order->execute();
             }
 
             // 3. Clear the user's cart after successful payment
-            $delete_cart = $conn->prepare("DELETE FROM carts WHERE user_id = :user_id");
+            $delete_cart = $conn->prepare("DELETE FROM cart WHERE user_id = :user_id");
             $delete_cart->bindParam(':user_id', $user_id);
             $delete_cart->execute();
 
@@ -46,11 +45,11 @@ if (isset($_POST['pay_now'])) {
 // Calculate total for display
 $grand_total = 0;
 try {
-    $select_cart = $conn->prepare("SELECT * FROM carts WHERE user_id = :user_id");
+    $select_cart = $conn->prepare("SELECT * FROM cart WHERE user_id = :user_id");
     $select_cart->bindParam(':user_id', $user_id);
     $select_cart->execute();
     while ($fetch_cart = $select_cart->fetch(PDO::FETCH_ASSOC)) {
-        $grand_total += $fetch_cart['product_price'];
+        $grand_total += $fetch_cart['price'];
     }
 } catch (PDOException $e) {
     echo 'Database Error: ' . $e->getMessage();
@@ -64,7 +63,7 @@ try {
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Secure Checkout</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>

@@ -17,7 +17,7 @@ if (!isset($user_id)) {
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Policy Orders</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -47,10 +47,8 @@ if (!isset($user_id)) {
                 <div class="order-status-badge">
                     <?php echo $fetch_orders['payment_status']; ?>
                 </div>
-
-                <img src="uploaded_img/<?php echo $fetch_orders['image']; ?>" alt="" class="image">
                 <div class="name"><?php echo $fetch_orders['product_name']; ?></div>
-                <div class="price">RM<?php echo number_format($fetch_orders['product_price'], 2); ?></div>
+                <div class="price">RM<?php echo number_format($fetch_orders['price'], 2); ?></div>
             </div>
             <?php
                 }

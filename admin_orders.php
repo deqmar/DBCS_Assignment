@@ -8,19 +8,38 @@ $admin_id = $_SESSION['admin_id'];
 
 if(!isset($admin_id)){
    header('location:login.php');
+   exit();
 };
 
+$message = [];
+
+// --- T-SQL: UPDATE PAYMENT STATUS ---
 if(isset($_POST['update_order'])){
    $order_id = $_POST['order_id'];
    $update_payment = $_POST['update_payment'];
-   mysqli_query($conn, "UPDATE `orders` SET payment_status = '$update_payment' WHERE id = '$order_id'") or die('query failed');
-   $message[] = 'payment status has been updated!';
+   
+   $update_stmt = $conn->prepare("UPDATE orders SET payment_status = :payment_status WHERE id = :id");
+   $update_success = $update_stmt->execute([
+       ':payment_status' => $update_payment,
+       ':id'             => $order_id
+   ]);
+
+   if($update_success){
+       $message[] = 'Payment status has been updated!';
+   } else {
+       $message[] = 'Failed to update payment status.';
+   }
 }
 
+// --- T-SQL: DELETE ORDER ---
 if(isset($_GET['delete'])){
    $delete_id = $_GET['delete'];
-   mysqli_query($conn, "DELETE FROM `orders` WHERE id = '$delete_id'") or die('query failed');
+   
+   $del_stmt = $conn->prepare("DELETE FROM orders WHERE id = :id");
+   $del_stmt->execute([':id' => $delete_id]);
+   
    header('location:admin_orders.php');
+   exit();
 }
 
 ?>
@@ -31,12 +50,9 @@ if(isset($_GET['delete'])){
    <meta charset="UTF-8">
    <meta http-equiv="X-UA-Compatible" content="IE=edge">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>dashboard</title>
+   <title>Admin - Placed Orders</title>
 
-   <!-- font awesome cdn link  -->
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-   <!-- custom admin css file link  -->
+   
    <link rel="stylesheet" href="css/admin_style.css">
 
 </head>
@@ -44,64 +60,51 @@ if(isset($_GET['delete'])){
    
 <?php @include 'admin_header.php'; ?>
 
+<?php
+if(isset($message) && is_array($message) && !empty($message)){
+    foreach($message as $msg){
+        echo '<div class="message header-message" onclick="this.remove();">'.htmlspecialchars($msg).'</div>';
+    }
+}
+?>
+
 <section class="placed-orders">
 
-   <h1 class="title">placed orders</h1>
+   <h1 class="title">Placed Orders</h1>
 
    <div class="box-container">
 
       <?php
-      
-      $select_orders = mysqli_query($conn, "SELECT * FROM `orders`") or die('query failed');
-      if(mysqli_num_rows($select_orders) > 0){
-         while($fetch_orders = mysqli_fetch_assoc($select_orders)){
+      // --- T-SQL: FETCH ALL ORDERS ---
+      $stmt = $conn->prepare("SELECT id, product_name, price, created_at, payment_status, user_id FROM orders ORDER BY id DESC");
+      $stmt->execute();
+      $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+      if(count($orders) > 0){
+         foreach($orders as $fetch_orders){
+            // Format datetime output cleanly
+            $formatted_date = date("d-m-Y H:i:s", strtotime($fetch_orders['created_at']));
       ?>
-      <div class="box">
-         <p> user id : <span><?php echo $fetch_orders['user_id']; ?></span> </p>
-         <p> placed on : <span><?php echo $fetch_orders['placed_on']; ?></span> </p>
-         <p> name : <span><?php echo $fetch_orders['name']; ?></span> </p>
-         <p> number : <span><?php echo $fetch_orders['number']; ?></span> </p>
-         <p> email : <span><?php echo $fetch_orders['email']; ?></span> </p>
-         <p> address : <span><?php echo $fetch_orders['address']; ?></span> </p>
-         <p> total products : <span><?php echo $fetch_orders['total_products']; ?></span> </p>
-         <p> total price : <span>RM<?php echo $fetch_orders['total_price']; ?>/-</span> </p>
-         <p> special request : <span><?php echo $fetch_orders['special_req']; ?></span> </p>
-         <p> payment method : <span><?php echo $fetch_orders['method']; ?></span> </p>
-         <p> fpx_ID : <span><?php echo $fetch_orders['fpx_ID']; ?></span> </p>
+      <div class="order-box">
+         <p> User ID : <span><?php echo htmlspecialchars($fetch_orders['user_id']); ?></span> </p>
+         <p> Placed On : <span><?php echo $formatted_date; ?></span> </p>
+         <p> Policy Name : <span><?php echo htmlspecialchars($fetch_orders['product_name']); ?></span> </p>
+         <p> Total Price : <span>RM<?php echo htmlspecialchars(number_format($fetch_orders['price'], 2)); ?></span> </p>
+         <p> Payment Status : <span><?php echo htmlspecialchars($fetch_orders['payment_status']); ?></span> </p>
+         
          <form action="" method="post">
             <input type="hidden" name="order_id" value="<?php echo $fetch_orders['id']; ?>">
-            <select name="update_payment">
-               <option disabled selected><?php echo $fetch_orders['payment_status']; ?></option>
-               <option value="pending">pending</option>
-               <option value="completed">completed</option>
-            </select>
-            <input type="submit" name="update_order" value="update" class="option-btn">
-            <a href="admin_orders.php?delete=<?php echo $fetch_orders['id']; ?>" class="delete-btn" onclick="return confirm('delete this order?');">delete</a>
+            <a href="admin_orders.php?delete=<?php echo $fetch_orders['id']; ?>" class="delete-btn" onclick="return confirm('Delete this order?');">Delete</a>
          </form>
       </div>
       <?php
          }
       }else{
-         echo '<p class="empty">no orders placed yet!</p>';
+         echo '<p class="empty">No orders placed yet!</p>';
       }
       ?>
    </div>
-
 </section>
-<div class="block1">
-   <a href="admin_print.php" class="btn btn-primary"  >Print</a>
-</div>
-
-
-
-
-
-
-
-
-
-
-
 
 <script src="js/admin_script.js"></script>
 

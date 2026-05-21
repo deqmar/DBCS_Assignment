@@ -25,7 +25,7 @@ if (isset($_POST['add_to_wishlist'])) {
 
   $product_id = $_POST['product_id'];
   $product_name = $_POST['product_name'];
-  $product_price = $_POST['product_price'];
+  $price = $_POST['price'];
   $product_image = $_POST['product_image'];
 
   try {
@@ -54,7 +54,7 @@ if (isset($_POST['add_to_wishlist'])) {
         $insert_wishlist->bindParam(':user_id', $user_id);
         $insert_wishlist->bindParam(':pid', $product_id);
         $insert_wishlist->bindParam(':name', $product_name);
-        $insert_wishlist->bindParam(':price', $product_price);
+        $insert_wishlist->bindParam(':price', $price);
         $insert_wishlist->bindParam(':image', $product_image);
         $insert_wishlist->execute();
         
@@ -69,7 +69,7 @@ if (isset($_POST['add_to_cart'])) {
 
   $product_id = $_POST['product_id'];
   $product_name = $_POST['product_name'];
-  $product_price = $_POST['product_price'];
+  $price = $_POST['price'];
   $product_image = $_POST['product_image'];
   
   // Quick safety check: if quantity isn't sent in the form, default it to 1
@@ -91,7 +91,7 @@ if (isset($_POST['add_to_cart'])) {
         $insert_cart->bindParam(':user_id', $user_id);
         $insert_cart->bindParam(':pid', $product_id);
         $insert_cart->bindParam(':name', $product_name);
-        $insert_cart->bindParam(':price', $product_price);
+        $insert_cart->bindParam(':price', $price);
         $insert_cart->bindParam(':quantity', $product_quantity);
         $insert_cart->bindParam(':image', $product_image);
         $insert_cart->execute();
@@ -114,7 +114,7 @@ if (isset($_POST['add_to_cart'])) {
   <title>home</title>
 
   <!-- font awesome cdn link  -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
   <!-- custom admin css file link  -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" type="text/css" href="css/bootstrap.css" />
@@ -181,7 +181,7 @@ if (isset($_POST['add_to_cart'])) {
 
             <input type="hidden" name="product_id" value="<?php echo $fetch_products['id']; ?>">
             <input type="hidden" name="product_name" value="<?php echo $fetch_products['product_name']; ?>">
-            <input type="hidden" name="product_price" value="<?php echo $fetch_products['price']; ?>">
+            <input type="hidden" name="price" value="<?php echo $fetch_products['price']; ?>">
 
             <a href="checkout.php" class="option-btn">Learn More</a>
           </form>
