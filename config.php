@@ -1,15 +1,14 @@
 <?php
-$serverName = 'KPMF16NB0408\MSSQLSERVER01'; 
+$serverName = 'LAPTOP-2D8SPM6N\MSSQLSERVER01'; // Matches your SSMS exactly
 $database = 'NLS_Database';
 $uid = 'WebAppUser'; 
 $pwd = 'SuperSecretPassword123!'; 
 
 try {
-    // PASS $uid AND $pwd AS SEPARATE ARGUMENTS HERE:
-    $conn = new PDO("sqlsrv:server=$serverName;Database=$database", $uid, $pwd);
+    $conn = new PDO("sqlsrv:server=$serverName;Database=$database");
     
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    // echo "Connected successfully!"; 
+   // echo "Connected to MSSQL successfully!"; 
 } catch (PDOException $e) {
     die("True Error: " . $e->getMessage());
 }

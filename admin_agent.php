@@ -20,8 +20,9 @@ if (isset($_POST['add_agent'])) {
     $email = trim($_POST['email']);
     $ic_number = trim($_POST['ic_number']);
     
-    // NOTE: Depending on your system, you may want to hash this (e.g., md5($password) or password_hash())
-    $password = $_POST['password']; 
+    // --- THE FIX: Scramble the password before it goes to the database ---
+    $raw_password = $_POST['password']; 
+    $hashed_password = password_hash($raw_password, PASSWORD_DEFAULT);
 
     // 1. Check if email already exists using a T-SQL parameterized statement
     $stmt = $conn->prepare("SELECT email FROM users WHERE email = :email");
@@ -39,7 +40,8 @@ if (isset($_POST['add_agent'])) {
         $insert_success = $insert_stmt->execute([
             ':name'      => $name,
             ':email'     => $email,
-            ':password'  => $password,
+            // Pass the newly scrambled password to the database!
+            ':password'  => $hashed_password, 
             ':ic_number' => $ic_number
         ]);
 
