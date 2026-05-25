@@ -19,14 +19,13 @@ if (isset($_POST['add_product'])) {
     $product_name = trim($_POST['product_name']);
     $price = $_POST['price'];
 
-    // 1. Check if product name exists using a T-SQL parameterized statement
+    // Check if product name exists using a T-SQL parameterised statement
     $stmt = $conn->prepare("SELECT product_name FROM product WHERE product_name = :product_name");
     $stmt->execute([':product_name' => $product_name]);
 
     if ($stmt->fetch()) {
         $message[] = 'Product name already exists!';
     } else {
-        // 2. Secure T-SQL Insert using GETDATE() for created_at
         $insert_stmt = $conn->prepare("
             INSERT INTO product (product_name, price, created_at) 
             VALUES (:product_name, :price, GETDATE())
@@ -104,7 +103,7 @@ if (isset($_GET['delete'])) {
 
             if (count($product) > 0) {
                 foreach ($product as $fetch_product) {
-                    // Converts T-SQL timestamp string into Day-Month-Year Hours:Minutes:Seconds format
+                    // T-SQL timestamp string uses Day-Month-Year Hours:Minutes:Seconds
                     $formatted_date = date("d-m-Y H:i:s", strtotime($fetch_product['created_at']));
                     ?>
                     <div class="box">

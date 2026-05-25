@@ -90,14 +90,12 @@ body {
   cursor: pointer;
 }
 
-/* Header Profile Flex Arrangement */
 .header .flex .header-profile {
   display: flex;
   align-items: center;
   gap: 2rem;
 }
 
-/* Toggle Menu Hidden State */
 .header .flex .header-profile .icons .toggle-menu-btn {
   font-size: 2.5rem;
   color: var(--text-dark);
@@ -105,7 +103,6 @@ body {
   display: none;
 }
 
-/* Profile Text Details Block */
 .header .flex .header-profile .profile-info {
   font-size: 1.3rem;
   color: var(--text-dark);
@@ -117,12 +114,10 @@ body {
   margin-bottom: 0.2rem;
 }
 
-/* Text Capitalization Utility Classes */
 .header .flex .header-profile .profile-info .uppercase-bold {
   font-weight: 600;
 }
 
-/* Logout Navigation Styling Links */
 .header .flex .header-profile .profile-info .logout-link {
   color: #6a0dad;
   text-decoration: none;
@@ -658,8 +653,6 @@ body {
 }
 
 /* --- CART PAGE STYLES --- */
-
-/* Delete icon inside product card */
 .products .box .delete-icon {
   position: absolute; 
   top: 1.5rem; 
@@ -668,11 +661,9 @@ body {
   color: red;
 }
 
-/* Grand total container layout */
-/* Change .cart-total to .cart-total-container to match your PHP file */
 .cart-total-container {
-  position: relative;     /* Brings the container into the stacking context */
-  z-index: 2;             /* Places it above the background overlay (z-index: 1) */
+  position: relative;     
+  z-index: 2;             
   margin-top: 5rem; 
   text-align: center; 
   background: #dceefd; 
@@ -682,7 +673,7 @@ body {
   box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
 }
 
-/* Update this helper selector as well */
+
 .cart-total-container p {
   font-size: 2.5rem; 
   color: var(--primary-navy); 
@@ -701,12 +692,10 @@ body {
   justify-content: center;
 }
 
-/* Button stylistic variations */
 .option-btn.secondary-btn {
   background-color: var(--text-light);
 }
 
-/* Disabled button utility class state */
 .option-btn.disabled {
   pointer-events: none; 
   opacity: 0.5;
@@ -714,8 +703,8 @@ body {
 
 /* Empty Cart Container & Message */
 .empty-cart-container {
-  position: relative; /* Brings the container into the stacking context */
-  z-index: 2;         /* Places it above the background overlay (z-index: 1) */
+  position: relative; 
+  z-index: 2;         
   text-align: center;
   padding: 4rem 2rem;
 }

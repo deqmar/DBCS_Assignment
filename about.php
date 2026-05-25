@@ -21,10 +21,6 @@ if (!isset($user_id)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>about</title>
 
-    <!-- font awesome cdn link  -->
-    
-
-    <!-- custom admin css file link  -->
     <link rel="stylesheet" href="css/style.css">
 
 </head>
